@@ -18,6 +18,22 @@ python validador.py plan_ejemplo.csv
 
 El CSV usa UTF-8 y coma como separador. Las cuatro columnas pueden aparecer en cualquier orden. El validador muestra cada par de subredes superpuestas e indica qué reglas falla cada fila. Una fila con varios hallazgos cuenta como un solo error en el resumen. El código de salida es 0 si todas las filas pasan, 1 si alguna falla y 2 si el archivo, la cabecera o la sintaxis del CSV impiden procesarlo.
 
+En bloques con prefijo de /0 a /30, el validador avisa si el gateway coincide con la dirección de red o la de broadcast. Por ejemplo, `192.0.2.63` pertenece a `192.0.2.0/26` y es su broadcast. Una fila que solo tenga esta advertencia cuenta como OK. Los bloques /31 y /32 quedan exentos de estas dos advertencias.
+
+## Obtener el informe JSON
+
+```sh
+python validador.py plan_ejemplo.csv --formato json
+```
+
+El informe sale por la salida estándar. `resumen` cuenta las filas totales, válidas, con errores y con advertencias. `filas` conserva el orden del CSV e incluye el número de línea, los campos originales, los errores y las advertencias. Si la cantidad de campos es incorrecta, la fila incluye el error y un objeto `campos` vacío. En registros de varias líneas se indica la última línea del registro.
+
+`superposiciones` contiene pares de números de línea. En el ejemplo, `[[2, 7]]` identifica un único cruce entre Aula y Robótica. Ambos formatos usan los mismos códigos de salida. Si falla la lectura del archivo, el modo JSON devuelve `error_entrada` y código 2.
+
+## Revisar un plan con Codex
+
+Al trabajar desde la carpeta del proyecto, puedes pedir «Usa `$revisar-plan-ip-vlan` para revisar `plan_ejemplo.csv` y explicar qué corregir». La [skill de revisión](.agents/skills/revisar-plan-ip-vlan/SKILL.md) ejecuta el validador y usa su informe para explicar cada hallazgo.
+
 ## Resultados esperados del ejemplo
 
 | Línea | Segmento | Resultado | Motivo |
